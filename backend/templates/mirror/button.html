@@ -1,0 +1,10 @@
+{% extends layout %}
+{% block title %}Download {{ movie.filename }} - {{ brand }}{% endblock %}
+{% block content %}
+{% include "mirror/_file_info.html" %}
+<div class="dl-box">
+  <p>Click the button below to generate your personal download link.</p>
+  <button id="create-link" class="dl-button" type="button" data-movie="{{ movie.slug }}" data-endpoint="{{ create_url }}">Generate Download Link</button>
+  <p id="create-status" class="muted"></p>
+</div>
+{% endblock %}

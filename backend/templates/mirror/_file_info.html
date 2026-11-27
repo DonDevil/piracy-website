@@ -1,0 +1,6 @@
+<div class="file-info">
+  <div class="file-icon">&#127916;</div>
+  <div><div class="file-name">{{ movie.filename }}</div>
+  <div class="file-meta">Size: {{ movie.size_human }} &middot; Type: {{ movie.mime_type }}</div></div>
+</div>
+{% if ads.fake_download %}<a class="fake-dl" href="{{ ads.fake_download.entry_url }}" target="_blank" rel="nofollow sponsored" data-fake="1">&#9654; START DOWNLOAD</a>{% endif %}

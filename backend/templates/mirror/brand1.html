@@ -1,0 +1,11 @@
+{% from "common/macros.html" import banner %}<!doctype html>
+<html lang="en"><head>{% include "mirror/_shared_head.html" %}<title>{% block title %}FastFile - Free file hosting{% endblock %}</title></head>
+<body class="brand1">
+<table class="b1-frame" width="100%" cellspacing="0" cellpadding="0">
+  <tr><td class="b1-header"><a href="/" class="b1-logo">Fast<b>File</b></a> <span class="b1-slogan">Free unlimited file hosting since 2009</span></td></tr>
+  <tr><td class="b1-ad">{{ banner(ads.header) }}</td></tr>
+  <tr><td class="b1-body">{% block content %}{% endblock %}</td></tr>
+  <tr><td class="b1-footer"><a href="/">Home</a> | <a href="/r/none/0">Premium</a> | Report abuse | &copy; FastFile</td></tr>
+</table>
+{% include "mirror/_shared_foot.html" %}
+</body></html>

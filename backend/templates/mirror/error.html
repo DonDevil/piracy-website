@@ -1,0 +1,9 @@
+{% extends layout %}
+{% block title %}{{ status_code }} - {{ brand }}{% endblock %}
+{% block content %}
+<div class="dl-box error">
+  <h2>Error {{ status_code }}</h2>
+  <p>{{ message }}</p>
+  {% if movie %}<p><a href="{{ urls.movie(movie.slug) }}">Back to {{ movie.title }}</a></p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% from "common/macros.html" import banner %}<!doctype html>
+<html lang="en"><head>{% include "mirror/_shared_head.html" %}<title>{% block title %}MegaDrop - Share big files{% endblock %}</title></head>
+<body class="brand2">
+<div class="b2-nav"><a class="b2-logo" href="/">mega<span>drop</span></a><div class="b2-links"><a href="/">Upload</a><a href="/">Pricing</a><a href="/">Login</a></div></div>
+<div class="b2-wrap">
+  <div class="b2-card">{% block content %}{% endblock %}</div>
+  <div class="b2-ads">{{ banner(ads.header) }}</div>
+</div>
+<div class="b2-foot">MegaDrop &middot; Fast &amp; secure file sharing</div>
+{% include "mirror/_shared_foot.html" %}
+</body></html>

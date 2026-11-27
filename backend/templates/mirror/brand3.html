@@ -1,0 +1,11 @@
+{% from "common/macros.html" import banner %}<!doctype html>
+<html lang="en"><head>{% include "mirror/_shared_head.html" %}<title>{% block title %}UploadVault{% endblock %}</title></head>
+<body class="brand3">
+<header id="uv-head"><h1 id="uv-logo"><a href="/">&#128274; UploadVault</a></h1></header>
+<section id="uv-main">
+  <aside id="uv-side">{{ banner(ads.header) }}<p class="uv-tip">Tip: use a download manager for the best speed.</p></aside>
+  <section id="uv-file">{% block content %}{% endblock %}</section>
+</section>
+<footer id="uv-foot">UploadVault &copy; Secure cloud storage</footer>
+{% include "mirror/_shared_foot.html" %}
+</body></html>

@@ -1,0 +1,11 @@
+{% extends layout %}
+{% block title %}Download {{ movie.filename }} - {{ brand }}{% endblock %}
+{% block content %}
+{% include "mirror/_file_info.html" %}
+<div class="dl-box">
+  {% if note == "session" %}<p>Your secure download link has been created for this browser session.</p>
+  {% elif note == "referer" %}<p>Click below to start the download from our servers.</p>
+  {% else %}<p>Your download link is ready.</p>{% endif %}
+  <a class="dl-button" id="download-link" href="{{ token_url }}" rel="nofollow">Download File</a>
+</div>
+{% endblock %}

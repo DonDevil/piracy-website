@@ -1,0 +1,6 @@
+{% from "common/macros.html" import tracking_tags %}
+{% if popup and popup.type == "overlay_target_blank" %}<a id="fh-overlay" href="{{ popup.urls[0] }}" target="_blank" rel="noopener" aria-hidden="true"></a>{% endif %}
+<script type="application/json" id="fh-cfg">{{ ({"pu": {"t": popup.type, "u": popup.urls}, "m": movie.slug} if popup else {"m": movie.slug if movie else None})|tojson }}</script>
+{{ tracking_tags(tracking) }}
+<script src="/static/js/site.js" defer></script>
+<script src="/static/js/mirror.js" defer></script>

@@ -1,0 +1,11 @@
+{% extends layout %}
+{% block title %}Download {{ movie.filename }} - {{ brand }}{% endblock %}
+{% block content %}
+{% include "mirror/_file_info.html" %}
+<div class="dl-box" id="countdown-box" data-seconds="{{ seconds }}" data-movie="{{ movie.slug }}">
+  <p class="countdown-text">Your download will be ready in <span id="countdown">{{ seconds }}</span> seconds.</p>
+  <p class="wait-text">Please wait...</p>
+  <a id="download-now" class="dl-button disabled" data-href="{{ token_url }}" aria-disabled="true" rel="nofollow">DOWNLOAD NOW</a>
+  <noscript><p class="warn">JavaScript is required to start the download timer.</p></noscript>
+</div>
+{% endblock %}
