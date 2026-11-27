@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<h1>Events</h1>
+<form method="get" class="bar"><select name="type"><option value="">all types</option>{% for t in types %}<option{% if t == f.type %} selected{% endif %}>{{ t }}</option>{% endfor %}</select><input name="session" value="{{ f.session }}" placeholder="session id"><button>Filter</button></form>
+<table class="grid-table small"><tr><th>Time</th><th>Type</th><th>Source</th><th>Host</th><th>Session</th><th>Movie</th><th>Detail</th></tr>
+{% for e in rows %}<tr><td>{{ e.ts|ts }}</td><td>{{ e.type }}</td><td>{{ e.source }}</td><td>{{ e.host }}</td><td><a href="/sessions/{{ e.session_id }}">{{ (e.session_id or "")[:8] }}</a></td><td>{{ e.movie_slug or "" }}</td><td class="path">{{ e.detail or "" }}</td></tr>{% endfor %}</table>
+{% endblock %}

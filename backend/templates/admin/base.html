@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Admin{% endblock %} - FilmHub Simulation Admin</title>
+<link rel="stylesheet" href="/static/css/admin.css">
+{% if live %}<meta http-equiv="refresh" content="5">{% endif %}
+</head><body>
+<header class="adm-head"><b>FilmHub</b> simulation admin
+<nav>{% for key, label in [("overview","Overview"),("media","Media"),("scenarios","Scenarios"),("requests","Requests"),("redirects","Redirects"),("sessions","Sessions"),("events","Events")] %}
+<a href="/{{ '' if key == 'overview' else key }}" class="{{ 'on' if nav.startswith(key) else '' }}">{{ label }}</a>{% endfor %}
+<a href="/api/ground-truth">Ground truth API</a></nav></header>
+<main class="adm-main">{% block content %}{% endblock %}</main>
+</body></html>

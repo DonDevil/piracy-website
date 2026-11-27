@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}Redirects{% endblock %}
+{% block content %}
+<h1>Redirect chains</h1>
+<form method="get" class="bar"><input name="session" value="{{ session }}" placeholder="session id"><button>Filter</button></form>
+{% for c in chains %}
+<div class="chain">
+<div class="chain-head"><a href="/api/ground-truth/chains/{{ c.chain_id }}"><code>{{ c.chain_id }}</code></a> &middot; movie {{ c.movie or "-" }} &middot; session <a href="/sessions/{{ c.session_id }}">{{ (c.session_id or "")[:8] }}</a> &middot; {{ c.hops|length }}/{{ c.planned_depth }} hops observed
+{% if c.final %} &middot; final: <b>{{ c.final.type }}</b>{% endif %}</div>
+<ol>{% for h in c.hops %}<li><span class="kind">{{ h.kind }} ({{ h.status }})</span> <span class="path">{{ h.from_url }}</span> &rarr; <span class="path">{{ h.to_url }}</span> <small>{{ h.ts|ts }}</small></li>{% endfor %}</ol>
+</div>
+{% else %}<p class="muted">No redirects recorded yet.</p>{% endfor %}
+{% endblock %}

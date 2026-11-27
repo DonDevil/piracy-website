@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block title %}Scenarios{% endblock %}
+{% block content %}
+<h1>Scenario configuration</h1>
+{% if saved %}<p class="ok">Saved. New assignments apply immediately (config hash <code>{{ config_hash }}</code>).</p>{% endif %}
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<p class="muted">Weights are relative. Values marked <span class="ov">override</span> differ from <code>config/scenarios.yaml</code> (+ environment).</p>
+{% set ov = dict(overrides) %}
+<form method="post" action="/scenarios" class="scen">
+{% set ns = namespace(group="") %}
+{% for path, val in fields %}
+  {% set group = path.rsplit("/", 1)[0] if "/" in path else "general" %}
+  {% if group != ns.group %}{% if ns.group %}</fieldset>{% endif %}<fieldset><legend>{{ group }}</legend>{% set ns.group = group %}{% endif %}
+  <label class="{{ 'ov' if path in ov else '' }}"><span>{{ path.rsplit("/", 1)[-1] }}</span>
+  {% if val is sameas true or val is sameas false %}<input type="checkbox" name="{{ path }}" {% if val %}checked{% endif %}>
+  {% elif path == "mode" %}<select name="mode">{% for o in ["deterministic","randomized"] %}<option{% if o == val %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+  {% elif path.endswith("broken_mode") %}<select name="{{ path }}">{% for o in ["abort","error"] %}<option{% if o == val %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+  {% elif val is number %}<input type="number" step="any" name="{{ path }}" value="{{ val }}">
+  {% else %}<input name="{{ path }}" value="{{ val }}">{% endif %}</label>
+{% endfor %}
+</fieldset>
+<div class="bar"><button class="primary">Save configuration</button></div>
+</form>
+<form method="post" action="/scenarios/reset"><button>Reset to file defaults</button></form>
+<h2>Recent configuration runs</h2>
+<table><tr><th>#</th><th>Time</th><th>Mode</th><th>Seed</th><th>Hash</th><th>Source</th></tr>
+{% for r in runs %}<tr><td>{{ r.id }}</td><td>{{ r.created_at|ts }}</td><td>{{ r.mode }}</td><td>{{ r.seed }}</td><td><code>{{ r.config_hash }}</code></td><td>{{ r.source }}</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block title %}Media{% endblock %}
+{% block content %}
+<h1>Media library <small>{{ movies|length }} records</small></h1>
+<div class="bar">
+<form method="get"><input name="q" value="{{ q }}" placeholder="Filter title / file / id"> <select name="show">{% for o in ["all","missing","disabled"] %}<option{% if o == show %} selected{% endif %}>{{ o }}</option>{% endfor %}</select> <button>Filter</button></form>
+<form method="post" action="/media/rescan"><button class="primary" {% if scanning %}disabled{% endif %}>{{ "Scan running..." if scanning else "Rescan MEDIA_ROOT" }}</button></form>
+</div>
+{% if last %}<p class="muted">Last scan in this process: {{ last.files_seen }} seen, +{{ last.added }}, ~{{ last.updated }}, -{{ last.removed }}, renamed {{ last.renamed }}, ignored {{ last.ignored }} ({{ last.duration_s }}s)</p>{% endif %}
+<table class="grid-table">
+<tr><th>Poster</th><th>ID</th><th>Title</th><th>Year</th><th>Genre</th><th>Language</th><th>Resolution</th><th>Codec</th><th>Runtime</th><th>Size</th><th>File</th><th>Status</th><th></th></tr>
+{% for m in movies %}
+<tr class="{{ '' if m.available else 'missing' }} {{ '' if m.enabled else 'disabled' }}">
+<td><img src="{{ m.poster_url }}" width="40" height="60" loading="lazy" alt=""><br><small>{{ m.poster_source }}</small></td>
+<td><a href="/media/{{ m.slug }}">{{ m.slug }}</a></td><td>{{ m.title }}</td><td>{{ m.year or "" }}</td><td>{{ m.genre }}</td><td>{{ m.language }}</td>
+<td>{{ m.resolution }}</td><td>{{ m.video_codec }}/{{ m.audio_codec }}</td><td>{{ m.runtime }}</td><td>{{ m.size_human }}</td><td class="path">{{ m.relpath }}</td>
+<td>{{ "available" if m.available else "MISSING" }}<br>{{ "enabled" if m.enabled else "disabled" }}</td>
+<td><form method="post" action="/media/{{ m.slug }}/toggle"><button>{{ "Disable" if m.enabled else "Enable" }}</button></form><a href="/ground-truth/{{ m.slug }}">truth</a></td></tr>
+{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<h1>Request monitor</h1>
+<form method="get" class="bar"><input name="host" value="{{ f.host }}" placeholder="host"><input name="status" value="{{ f.status }}" placeholder="status" size="4"><input name="session" value="{{ f.session }}" placeholder="session id"><input name="path" value="{{ f.path }}" placeholder="path contains"><label class="inline"><input type="checkbox" name="live" value="1" {% if live %}checked{% endif %}> auto-refresh</label><button>Filter</button></form>
+<table class="grid-table small">
+<tr><th>Time</th><th>Host</th><th>Path</th><th>Method</th><th>Status</th><th>Referer</th><th>User-Agent</th><th>Session</th><th>Scenario</th><th>Redirect</th><th>ms</th><th>Bytes</th><th>Range</th><th>Outcome</th></tr>
+{% for r in rows %}<tr class="s{{ (r.status or 0) // 100 }}">
+<td>{{ r.ts|ts }}</td><td>{{ r.host }}</td><td class="path">{{ r.path }}{% if r.query %}?{{ r.query }}{% endif %}</td><td>{{ r.method }}</td><td>{{ r.status }}</td>
+<td class="path">{{ r.referer or "" }}</td><td class="ua">{{ (r.user_agent or "")[:60] }}</td><td><a href="/sessions/{{ r.session_id }}">{{ (r.session_id or "")[:8] }}</a></td>
+<td class="path">{{ r.scenario_id or "" }}</td><td class="path">{{ r.redirect_to or "" }}</td><td>{{ r.duration_ms }}</td><td>{{ r.bytes_sent }}</td><td>{{ r.range_header or "" }}</td><td>{{ r.outcome or "" }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

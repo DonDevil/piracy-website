@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}
+{% block title %}Sessions{% endblock %}
+{% block content %}
+<h1>Sessions</h1>
+<p class="muted">Mode <b>{{ mode }}</b>{% if mode == "deterministic" %}: every session uses seed {{ seed }}{% else %}: each session uses its own seed{% endif %}.</p>
+<table class="grid-table small"><tr><th>Session</th><th>Created</th><th>Last seen</th><th>Hits</th><th>Seed</th><th>First host</th><th>IP</th><th>User-Agent</th><th>Active</th></tr>
+{% for r in rows %}<tr><td><a href="/sessions/{{ r.id }}"><code>{{ r.id[:12] }}</code></a></td><td>{{ r.created_at|ts }}</td><td>{{ r.last_seen|ts }}</td><td>{{ r.hits }}</td><td>{{ seed if mode == "deterministic" else r.seed }}</td><td>{{ r.first_host }}</td><td>{{ r.client_ip }}</td><td class="ua">{{ (r.user_agent or "")[:70] }}</td><td>{{ "yes" if now - r.last_seen < 1800 else "" }}</td></tr>{% endfor %}</table>
+{% endblock %}

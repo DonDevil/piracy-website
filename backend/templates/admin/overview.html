@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<div class="tiles">
+{% for label, key in [("Indexed movies","movies_total"),("Available files","movies_available"),("Missing files","movies_missing"),("Disabled","movies_disabled"),("Requests","requests_total"),("Redirects","redirects_total"),("Ad requests","advertisement_requests"),("Download requests","download_requests"),("Streaming requests","streaming_requests"),("HTTP errors","http_errors"),("Sessions","sessions"),("Events","events")] %}
+<div class="tile"><div class="num">{{ stats[key] }}</div><div class="lbl">{{ label }}</div></div>
+{% endfor %}
+</div>
+<h2>Simulation</h2>
+<table class="kv"><tr><th>Scenario mode</th><td>{{ stats.mode }}</td></tr><tr><th>Seed</th><td>{{ stats.seed }}</td></tr>
+<tr><th>Config hash</th><td><code>{{ scenario_hash }}</code></td></tr><tr><th>MEDIA_ROOT</th><td><code>{{ media_root }}</code></td></tr>
+<tr><th>Last scan</th><td>{% if last_scan %}{{ last_scan.files_seen }} files seen, +{{ last_scan.added }} added, {{ last_scan.updated }} updated, {{ last_scan.removed }} removed, {{ last_scan.renamed }} renamed, {{ last_scan.ignored }} ignored, {{ last_scan.errors }} errors ({{ "%.1f"|format(last_scan.finished_at - last_scan.started_at) }}s){% else %}never{% endif %}{% if stats.scan_running %} &middot; <b>scan running</b>{% endif %}</td></tr></table>
+<div class="cols">
+<div><h2>Status codes</h2><table><tr><th>Status</th><th>Count</th></tr>{% for r in status_counts %}<tr><td>{{ r.status }}</td><td>{{ r.n }}</td></tr>{% endfor %}</table></div>
+<div><h2>Hosts</h2><table><tr><th>Host</th><th>Requests</th></tr>{% for r in hosts %}<tr><td>{{ r.host }}</td><td>{{ r.n }}</td></tr>{% endfor %}</table></div>
+<div><h2>Events</h2><table><tr><th>Type</th><th>Count</th></tr>{% for r in event_counts %}<tr><td><a href="/events?type={{ r.type }}">{{ r.type }}</a></td><td>{{ r.n }}</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}Ground truth {{ slug }}{% endblock %}
+{% block content %}
+<h1>Ground truth: {{ data.title }} ({{ slug }})</h1>
+<p>Visitor seed <b>{{ data.visitor.seed }}</b> ({{ data.visitor.mode }}) &middot; <a href="/api/ground-truth/movies/{{ slug }}{% if session %}?session={{ session }}{% endif %}">JSON</a></p>
+<h2>Mirrors</h2>
+<table class="grid-table small"><tr><th>#</th><th>Host</th><th>Behaviour</th><th>Link style</th><th>Entry URL</th><th>Expected</th></tr>
+{% for m in data.expected_links.mirrors %}<tr><td>{{ m.index }}</td><td>{{ m.host }}</td><td>{{ m.behaviour }}</td><td>{{ m.link_style }}</td><td class="path">{{ m.entry_url }}</td><td>{{ m.expected.notes }}</td></tr>{% endfor %}</table>
+<h2>Expected failures</h2>
+<ul>{% for f in data.expected_failures %}<li>{{ f.source }}: <b>{{ f.behaviour }}</b> {{ f.url or "" }}</li>{% else %}<li>none</li>{% endfor %}</ul>
+<h2>Full record</h2>
+<pre class="json">{{ pretty }}</pre>
+{% endblock %}

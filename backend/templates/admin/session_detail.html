@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}Session {{ sess.id[:8] }}{% endblock %}
+{% block content %}
+<h1>Session <code>{{ sess.id }}</code></h1>
+<p>Effective seed <b>{{ seed }}</b> &middot; created {{ sess.created_at|ts }} &middot; {{ sess.hits }} hits &middot; <a href="/api/sessions/{{ sess.id }}">JSON</a> &middot; <a href="/requests?session={{ sess.id }}">requests</a> &middot; <a href="/events?session={{ sess.id }}">events</a> &middot; <a href="/redirects?session={{ sess.id }}">redirects</a></p>
+<h2>Scenario assignments</h2>
+<table class="grid-table small"><tr><th>Movie</th><th>Mirror 1</th><th>Mirror 2</th><th>Mirror 3</th><th>Player</th><th>Popup</th><th>Page flags</th></tr>
+{% for a in assignments %}<tr><td><a href="/ground-truth/{{ a.movie }}?session={{ sess.id }}">{{ a.movie }}</a></td>
+{% for m in a.mirrors %}<td>{{ m.behaviour }}<br><small>{{ m.link_style }}</small></td>{% endfor %}
+<td>{{ a.streaming.player }}</td><td>{{ a.ads.popup or "" }}</td><td>{% for k, val in a.page.items() if val %}{{ k }} {% endfor %}</td></tr>{% endfor %}</table>
+<h2>Recent requests</h2>
+<table class="grid-table small"><tr><th>Time</th><th>Host</th><th>Path</th><th>Status</th><th>Scenario</th></tr>{% for r in reqs %}<tr class="s{{ (r.status or 0)//100 }}"><td>{{ r.ts|ts }}</td><td>{{ r.host }}</td><td class="path">{{ r.path }}</td><td>{{ r.status }}</td><td class="path">{{ r.scenario_id or "" }}</td></tr>{% endfor %}</table>
+<h2>Recent events</h2>
+<table class="grid-table small"><tr><th>Time</th><th>Type</th><th>Host</th><th>Movie</th><th>Detail</th></tr>{% for e in evts %}<tr><td>{{ e.ts|ts }}</td><td>{{ e.type }}</td><td>{{ e.host }}</td><td>{{ e.movie_slug or "" }}</td><td class="path">{{ e.detail or "" }}</td></tr>{% endfor %}</table>
+{% endblock %}

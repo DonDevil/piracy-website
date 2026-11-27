@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ movie.slug }}{% endblock %}
+{% block content %}
+<h1>{{ movie.slug }} &middot; {{ movie.title }}</h1>
+{% if saved %}<p class="ok">Saved.</p>{% endif %}
+<p><a href="{{ movie.url }}" target="_blank">Open public page</a> &middot; <a href="/ground-truth/{{ movie.slug }}">Ground truth</a></p>
+<div class="cols">
+<form method="post" action="/media/{{ movie.slug }}" class="edit">
+<h2>Metadata</h2>
+<label>Title <input name="title" value="{{ movie.title }}" required></label>
+<label>Release year <input name="year" value="{{ movie.year or '' }}"></label>
+<label>Genre (comma separated) <input name="genre" value="{{ movie.genre }}"></label>
+<label>Language <input name="language" value="{{ movie.language }}"></label>
+<label>Cast <input name="cast_info" value="{{ movie.cast_info }}"></label>
+<label>Description <textarea name="description" rows="5">{{ movie.description }}</textarea></label>
+<label class="inline"><input type="checkbox" name="enabled" {% if movie.enabled %}checked{% endif %}> Enabled (disabled titles return 410 Gone)</label>
+<button class="primary">Save</button>
+<p class="muted">Metadata source: {{ movie.metadata_source }}</p>
+</form>
+<div>
+<h2>Poster</h2>
+<img src="{{ movie.poster_url }}" width="160" alt=""><p>Source: <b>{{ movie.poster_source }}</b></p>
+<form method="post" action="/media/{{ movie.slug }}/poster" enctype="multipart/form-data"><input type="hidden" name="action" value="upload"><input type="file" name="file" accept="image/jpeg,image/png,image/webp" required> <button>Upload poster</button></form>
+<form method="post" action="/media/{{ movie.slug }}/poster"><input type="hidden" name="action" value="regenerate"><button>Regenerate thumbnail from video</button></form>
+<form method="post" action="/media/{{ movie.slug }}/poster"><input type="hidden" name="action" value="auto"><button>Reset to automatic (artwork &gt; thumbnail &gt; placeholder)</button></form>
+<h2>Media properties</h2>
+<table class="kv">
+<tr><th>File</th><td class="path">{{ media_file }}</td></tr><tr><th>Available</th><td>{{ movie.available|bool }}</td></tr>
+<tr><th>Container</th><td>{{ movie.container }}</td></tr><tr><th>MIME</th><td>{{ movie.mime_type }}</td></tr>
+<tr><th>Duration</th><td>{{ movie.duration_s }} s ({{ movie.runtime }})</td></tr><tr><th>Resolution</th><td>{{ movie.resolution }}</td></tr>
+<tr><th>Video codec</th><td>{{ movie.video_codec }}</td></tr><tr><th>Audio codec</th><td>{{ movie.audio_codec }}</td></tr>
+<tr><th>Frame rate</th><td>{{ movie.frame_rate }}</td></tr><tr><th>Bit rate</th><td>{{ movie.bit_rate }}</td></tr>
+<tr><th>Size</th><td>{{ movie.size_bytes }} bytes ({{ movie.size_human }})</td></tr><tr><th>Fingerprint</th><td><code>{{ movie.fingerprint }}</code></td></tr>
+<tr><th>HLS test mode</th><td>{{ "supported" if hls[0] else "no - " ~ hls[1] }}</td></tr>
+<tr><th>Probe error</th><td>{{ movie.probe_error or "-" }}</td></tr><tr><th>Views</th><td>{{ movie.views }}</td></tr>
+</table>
+</div></div>
+{% endblock %}
