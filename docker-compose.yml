@@ -65,6 +65,33 @@ services:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
 
+  # Optional LAN DNS server: answers *.test with DNS_IP so clients need no hosts-file entries.
+  # Enable with COMPOSE_PROFILES=dns and DNS_IP=<this machine's LAN IP> in .env (docs/deployment.md).
+  dns:
+    profiles: [dns]
+    build:
+      context: ./proxy
+      dockerfile: dnsmasq.Dockerfile
+    image: filmhub-dns:latest
+    restart: unless-stopped
+    command:
+      - --address=/test/${DNS_IP:-127.0.0.1}
+      - --server=${DNS_UPSTREAM:-1.1.1.1}
+    volumes:
+      - ./proxy/dnsmasq.conf:/etc/dnsmasq.conf:ro
+    ports:
+      # Bound to the LAN IP only: systemd-resolved keeps 127.0.0.53:53, so there is no conflict.
+      - "${DNS_IP:-127.0.0.1}:53:53/udp"
+      - "${DNS_IP:-127.0.0.1}:53:53/tcp"
+    healthcheck:
+      test: ["CMD", "nslookup", "filmhub.test", "127.0.0.1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
 networks:
   filmhub: {}
 

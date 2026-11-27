@@ -58,6 +58,52 @@ def test_docker_compose_config():
     r = subprocess.run(["docker", "compose", "--env-file", "/dev/null", "config", "--quiet"], cwd=ROOT,
                        capture_output=True, text=True, env=env, timeout=60)
     assert r.returncode == 0, r.stderr
+    r = subprocess.run(["docker", "compose", "--env-file", "/dev/null", "--profile", "dns", "config", "--quiet"],
+                       cwd=ROOT, capture_output=True, text=True, env={**env, "DNS_IP": "192.168.1.50"}, timeout=60)
+    assert r.returncode == 0, r.stderr
+
+
+@pytest.fixture
+def local_dnsmasq(tmp_path):
+    """Run proxy/dnsmasq.conf with the host's dnsmasq binary on a free unprivileged port."""
+    import socket
+    import time
+    exe = shutil.which("dnsmasq") or "/usr/sbin/dnsmasq"
+    if not Path(exe).is_file():
+        pytest.skip("dnsmasq not installed")
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    import getpass
+    proc = subprocess.Popen([exe, "--keep-in-foreground", f"--conf-file={ROOT / 'proxy' / 'dnsmasq.conf'}",
+                             "--address=/test/10.9.8.7", "--server=127.0.0.1#9", f"--port={port}",
+                             "--listen-address=127.0.0.1", "--bind-interfaces", f"--user={getpass.getuser()}",
+                             f"--pid-file={tmp_path / 'dnsmasq.pid'}"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    from scripts.validate_environment import dns_query_a
+    for _ in range(50):
+        try:
+            dns_query_a("filmhub.test", "127.0.0.1", port, timeout=0.2)
+            break
+        except OSError:
+            if proc.poll() is not None:
+                pytest.fail(f"dnsmasq exited: {proc.stderr.read().decode()[-1000:]}")
+            time.sleep(0.1)
+    yield port
+    proc.terminate()
+    proc.wait(timeout=5)
+
+
+def test_dnsmasq_answers_every_configured_host(local_dnsmasq):
+    from scripts.validate_environment import dns_query_a
+    settings = yaml.safe_load((ROOT / "config" / "settings.yaml").read_text())["hosts"]
+    hosts = [settings["main"], settings["main_alias"], settings["catalog"], settings["admin"],
+             *settings["ads"], *settings["mirrors"], *settings["streams"], *settings["shortlinks"],
+             *settings["trackers"]]
+    for h in hosts:
+        assert dns_query_a(h, "127.0.0.1", local_dnsmasq) == ["10.9.8.7"], h
+    # the simulated dead ad host must stay unresolvable
+    assert dns_query_a(settings["dead_host"], "127.0.0.1", local_dnsmasq) == []
 
 
 @pytest.mark.parametrize("host,status,marker", [

@@ -33,6 +33,9 @@ Everything is validated at startup (pydantic models in `backend/config.py`). Err
 | `ENV_FILE` | `./.env` | Alternative env file (the Compose service sets `/dev/null`; values come from Compose). |
 | `BIND_ADDRESS`, `HTTP_PORT` | `0.0.0.0`, `80` | Compose only: where Caddy is published on the host. `HTTP_PORT` is also used as `PUBLIC_PORT` in Docker. |
 | `APP_UID`, `APP_GID` | `1000` | Compose only: user of the app container. |
+| `COMPOSE_PROFILES` | – | Compose only: `dns` enables the built-in LAN DNS server (`dns` service). |
+| `DNS_IP` | `127.0.0.1` | Compose only, `dns` profile: this machine's LAN IP. Port 53 is published on it and every `*.test` name resolves to it. |
+| `DNS_UPSTREAM` | `1.1.1.1` | Compose only, `dns` profile: resolver for all non-`.test` names (e.g. your router). |
 
 ## `config/settings.yaml`
 

@@ -48,7 +48,55 @@ ffprobe reads only headers) and then extracts one poster frame per movie in the 
 
 ## 4. Hostname resolution
 
-Every client (including the server itself, if you browse there) needs the hostnames:
+Every client (including the server itself, if you browse there) must resolve the hostnames to the
+server. Use the built-in DNS server (4a) for LAN clients, or hosts files (4b).
+
+### 4a. Built-in DNS server (dnsmasq)
+
+`docker-compose.yml` has an optional `dns` service in the `dns` profile (image built from
+`proxy/dnsmasq.Dockerfile`, config `proxy/dnsmasq.conf`):
+
+* `*.test` → `DNS_IP` (wildcard, so new hosts in `config/settings.yaml` need no DNS change; names
+  that Caddy does not know get its 421 page). `.test` is never forwarded.
+* `*.invalid` (the simulated `dead-ads.invalid`) → NXDOMAIN, answered locally.
+* Everything else → forwarded to `DNS_UPSTREAM` (default `1.1.1.1`) and cached.
+* Port 53 (UDP+TCP) is published on `DNS_IP` only. systemd-resolved keeps `127.0.0.53:53`, so it
+  does not need to be disabled.
+
+Enable it in `.env` and start:
+
+```bash
+COMPOSE_PROFILES=dns
+DNS_IP=192.168.1.50          # this machine's LAN IP (hostname -I); give it a DHCP reservation
+DNS_UPSTREAM=1.1.1.1         # optional
+```
+
+```bash
+docker compose up -d --build
+docker compose ps                                          # dns -> (healthy)
+python3 scripts/validate_environment.py --dns 192.168.1.50 # queries every hostname directly
+docker compose logs -f dns                                 # every query is logged
+```
+
+No ufw rule is needed (Docker-published ports bypass ufw's INPUT chain, see §5); `DNS_IP` limits it to
+the LAN interface.
+
+Point clients at it, one of:
+
+* *Router:* set the DHCP DNS server to `DNS_IP`; every LAN device uses it after reconnecting. Devices
+  lose all DNS while the server is off.
+* *Ubuntu client, `.test` only:* `sudo resolvectl dns <iface> 192.168.1.50` and
+  `sudo resolvectl domain <iface> '~test'` (temporary), or permanently:
+  `nmcli con mod <connection> ipv4.dns 192.168.1.50 ipv4.dns-search '~test' && nmcli con up <connection>`.
+* *Windows client, `.test` only* (Administrator PowerShell):
+  `Add-DnsClientNrptRule -Namespace ".test" -NameServers "192.168.1.50"`; check with
+  `Resolve-DnsName filmhub.test`.
+* Browsers with DNS-over-HTTPS ("Secure DNS") enabled bypass the LAN resolver; disable it on clients.
+
+*Crawler in Docker on the same host:* add `dns: [192.168.1.50]` to its compose service (or keep the
+`extra_hosts` entries below).
+
+### 4b. Hosts files
 
 ```bash
 .venv/bin/python scripts/validate_environment.py --print-hosts                 # same machine

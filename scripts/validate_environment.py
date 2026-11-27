@@ -4,6 +4,7 @@
     python3 scripts/validate_environment.py            # configuration, tools, media, hostnames
     python3 scripts/validate_environment.py --probe    # + query every hostname through Caddy (HTTP_PORT)
     python3 scripts/validate_environment.py --print-hosts 192.168.1.50   # hosts-file line for LAN clients
+    python3 scripts/validate_environment.py --dns 192.168.1.50           # ask that DNS server for every hostname
 
 Exit code 0 when every required check passes. Only uses the Python standard library + PyYAML.
 """
@@ -12,7 +13,9 @@ from __future__ import annotations
 import argparse
 import os
 import shutil
+import random
 import socket
+import struct
 import subprocess
 import sys
 import urllib.error
@@ -43,12 +46,71 @@ def local_addresses() -> set[str]:
     return addrs
 
 
+def dns_query_a(name: str, server: str, port: int = 53, timeout: float = 3.0) -> list[str]:
+    """Send one A query over UDP straight to `server` (bypasses the local resolver/hosts file)."""
+    qid = random.randint(0, 0xFFFF)
+    qname = b"".join(bytes([len(label)]) + label.encode() for label in name.split(".")) + b"\0"
+    packet = struct.pack(">HHHHHH", qid, 0x0100, 1, 0, 0, 0) + qname + struct.pack(">HH", 1, 1)
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.settimeout(timeout)
+        sock.sendto(packet, (server, port))
+        data = sock.recv(512)
+    rid, flags, _qd, ancount = struct.unpack(">HHHH", data[:8])
+    if rid != qid:
+        raise OSError("mismatched DNS response id")
+    if flags & 0x000F:
+        return []                                   # NXDOMAIN / SERVFAIL / ...
+    pos = 12 + len(qname) + 4                       # skip header + echoed question
+    addrs = []
+    for _ in range(ancount):
+        if data[pos] & 0xC0 == 0xC0:                # compressed name pointer
+            pos += 2
+        else:
+            while data[pos]:
+                pos += data[pos] + 1
+            pos += 1
+        rtype, _cls, _ttl, rdlen = struct.unpack(">HHIH", data[pos:pos + 10])
+        pos += 10
+        if rtype == 1 and rdlen == 4:
+            addrs.append(socket.inet_ntoa(data[pos:pos + 4]))
+        pos += rdlen
+    return addrs
+
+
+def check_dns_server(server: str) -> int:
+    import yaml
+    h = yaml.safe_load((ROOT / "config" / "settings.yaml").read_text())["hosts"]
+    names = [h["main"], h["main_alias"], h["catalog"], h["admin"], *h["ads"], *h["mirrors"], *h["streams"],
+             *h["shortlinks"], *h["trackers"]]
+    answers = {}
+    for n in names:
+        try:
+            answers[n] = dns_query_a(n, server)
+        except OSError as exc:
+            report(FAIL, f"DNS server {server}:53 did not answer for {n}: {exc} "
+                         "(is the dns service running and port 53 reachable?)")
+            return 1
+    missing = [n for n, a in answers.items() if not a]
+    ips = sorted({a[0] for a in answers.values() if a})
+    report(OK if not missing else FAIL, f"DNS server {server} answers {len(names) - len(missing)}/{len(names)} "
+                                        f"hostnames" + (f" (no answer for {missing})" if missing else ""))
+    if ips:
+        report(OK if len(ips) == 1 else WARN, f"hostnames resolve to {', '.join(ips)}"
+                                              + ("" if len(ips) == 1 else " - expected a single IP"))
+    print(f"\n{failures} failing check(s)." if failures else "\nDNS server OK.")
+    return 1 if failures else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--probe", action="store_true", help="probe each hostname through the running proxy")
     ap.add_argument("--print-hosts", metavar="IP", nargs="?", const="127.0.0.1",
                     help="print the hosts-file line for all hostnames (default IP 127.0.0.1) and exit")
+    ap.add_argument("--dns", metavar="SERVER",
+                    help="query this DNS server (e.g. the FilmHub dns service) for every hostname and exit")
     args = ap.parse_args()
+    if args.dns:
+        return check_dns_server(args.dns)
     if args.print_hosts:
         import yaml
         h = yaml.safe_load((ROOT / "config" / "settings.yaml").read_text())["hosts"]
@@ -123,7 +185,7 @@ def main() -> int:
         except socket.gaierror:
             unresolved.append(h)
     if unresolved:
-        report(WARN, f"{len(unresolved)} hostnames do not resolve yet - add them to /etc/hosts "
+        report(WARN, f"{len(unresolved)} hostnames do not resolve yet - use the dns service or /etc/hosts "
                      f"(see docs/deployment.md): {' '.join(unresolved)}")
     else:
         report(OK, f"all {len(all_hosts)} hostnames resolve")

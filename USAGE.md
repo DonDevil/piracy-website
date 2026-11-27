@@ -108,14 +108,54 @@ The site serves 17 hostnames (`filmhub.test`, `mirror-one.test`, `ads-two.test`,
 tells them apart by the name in the address bar. Opening the bare IP (`http://127.0.0.1/` or
 `http://192.168.x.x/`) shows **"Unknown host" (421)**. This is expected.
 
-Every computer that should open the site needs the names in its hosts file. Print the line to add:
+Every computer that should open the site must resolve these names to the server. There are two
+ways; use **A** for a LAN with several computers and **B** for a quick single-machine setup.
+
+### A. Built-in DNS server (recommended for LAN clients)
+
+The stack contains an optional DNS server (`dns` service, dnsmasq). It answers every `*.test`
+name with the server's IP and forwards all other names to normal DNS, so clients keep internet access.
+
+1. Give the server a fixed LAN IP (a DHCP reservation in your router), then find it with `hostname -I`
+   (the first address, usually `192.168.x.x`).
+2. Add to `.env`:
+
+   ```bash
+   COMPOSE_PROFILES=dns
+   DNS_IP=192.168.1.50        # the server's LAN IP from step 1
+   DNS_UPSTREAM=1.1.1.1       # optional: where other lookups go (your router's IP also works)
+   ```
+
+3. Start it: `docker compose up -d --build`. `docker compose ps` now also lists `dns`.
+4. Firewall: Docker-published ports bypass ufw, so normally nothing is needed. Other firewalls
+   (or a router with client isolation) must allow UDP/TCP port 53 to the server.
+5. Check it from any machine:
+
+   ```bash
+   nslookup filmhub.test 192.168.1.50                                       # Linux / Windows
+   python3 scripts/validate_environment.py --dns 192.168.1.50              # all hostnames at once
+   ```
+
+Then point the clients at it. Pick **one**:
+
+| Option | How | Note |
+|---|---|---|
+| Whole LAN | Router admin page → DHCP / LAN settings → *DNS server* = `192.168.1.50`. Clients pick it up on reconnect. | If the server is off, these clients lose **all** DNS. |
+| One client, `.test` only (safest) | **Linux:** `sudo resolvectl dns <iface> 192.168.1.50 && sudo resolvectl domain <iface> '~test'` (lasts until reconnect; for a permanent setting add the DNS server and the search domain `~test` to the connection in NetworkManager). **Windows** (Administrator PowerShell): `Add-DnsClientNrptRule -Namespace ".test" -NameServers "192.168.1.50"` | Only `*.test` lookups go to the server; nothing else changes. |
+| One client, all DNS | Network settings → DNS server = `192.168.1.50`. | Same caveat as "Whole LAN" for that client. |
+
+Undo: remove the router setting, run `sudo resolvectl revert <iface>` (Linux), or
+`Get-DnsClientNrptRule | Where Namespace -eq ".test" | Remove-DnsClientNrptRule -Force` (Windows).
+To stop the DNS server, remove `COMPOSE_PROFILES=dns` from `.env` and run `docker compose --profile dns stop dns`.
+
+### B. Hosts file (single machine or a few clients)
+
+Print the line to add:
 
 ```bash
 docker compose exec app python scripts/validate_environment.py --print-hosts               # this machine
 docker compose exec app python scripts/validate_environment.py --print-hosts 192.168.1.50  # other LAN PCs: use the server's IP
 ```
-
-Find the server's LAN IP with `hostname -I` (the first address, usually `192.168.x.x`).
 
 **Ubuntu / Linux client:** add the printed line, then verify:
 
@@ -286,7 +326,7 @@ Useful for development. Requires the Python setup from section 10.
 PUBLIC_PORT=8000 .venv/bin/uvicorn --factory backend.main:create_app --host 127.0.0.1 --port 8000
 ```
 
-With the hosts entries from section 5 in place, open <http://filmhub.test:8000/>. Without them use
+With the names resolving (section 5) open <http://filmhub.test:8000/>. Without them use
 `curl -H 'Host: filmhub.test' http://127.0.0.1:8000/`.
 
 **Stop:** press `Ctrl+C` in that terminal.
@@ -298,9 +338,12 @@ automatically whenever a Python file changes.
 
 | Symptom | Fix |
 |---|---|
-| "Unknown host" (421) page | You opened the IP address. Add the hosts entries (section 5) and use `http://filmhub.test/`. |
-| Browser: "site can't be reached" for `filmhub.test` | Hosts entry missing on *that* computer, or it points to the wrong IP. Check with `getent hosts filmhub.test` (Linux) or `ping filmhub.test` (Windows). |
-| Works on the server, not from other PCs | Their hosts line must use the server's LAN IP, not `127.0.0.1`. `BIND_ADDRESS` must be `0.0.0.0` or that LAN IP. Check the server's firewall. |
+| "Unknown host" (421) page | You opened the IP address. Make the names resolve (section 5) and use `http://filmhub.test/`. |
+| Browser: "site can't be reached" for `filmhub.test` | That computer does not resolve the name, or resolves it to the wrong IP. Check with `getent hosts filmhub.test` (Linux) or `ping filmhub.test` (Windows). With the DNS server: `nslookup filmhub.test <server IP>` must answer; if it does, the client is not using that DNS server yet. |
+| Works on the server, not from other PCs | Their hosts line / `DNS_IP` must be the server's LAN IP, not `127.0.0.1`. `BIND_ADDRESS` must be `0.0.0.0` or that LAN IP. Check the server's firewall. |
+| `dns` container fails: "address already in use" / "cannot assign requested address" | `DNS_IP` is not an address of this machine (`hostname -I`), or another DNS server already listens on it (`sudo ss -lunp 'sport = :53'`). |
+| `nslookup filmhub.test <server IP>` times out | `dns` not running (`docker compose ps`), `COMPOSE_PROFILES=dns` missing, or a firewall blocks port 53 (step A.4). |
+| Browser still opens a search page for `filmhub.test` | Chrome/Edge "Secure DNS" (DNS-over-HTTPS) bypasses the LAN DNS server. Turn it off (Settings → Privacy → Security → Use secure DNS), or use the `.test`-only option. |
 | `docker compose up` fails with "port is already allocated" | Something else uses port 80 (`sudo ss -ltnp 'sport = :80'`). Stop it, or set `HTTP_PORT=8080` in `.env` and use `http://filmhub.test:8080/`. |
 | `app` container is not healthy | `docker compose logs app`. Usually a wrong `MEDIA_ROOT` (drive not mounted) or a missing `.env` value. |
 | 0 movies shown | `MEDIA_ROOT` is wrong or unreadable by `APP_UID`, or the file types are not in `media.extensions` (`config/settings.yaml`). |

@@ -147,7 +147,17 @@ cast`) or a Kodi-style `<video name>.nfo` next to a file; local artwork `<video 
 
 ## 8. Domain resolution
 
-All hostnames must resolve to the machine running Caddy. Print the hosts-file line with:
+All hostnames must resolve to the machine running Caddy. Either use the built-in DNS server or hosts files.
+
+**Built-in DNS server (recommended for LAN clients):** set `COMPOSE_PROFILES=dns` and
+`DNS_IP=<server LAN IP>` in `.env`, run `docker compose up -d --build`, then point clients (or the
+router's DHCP) at `DNS_IP`. It answers every `*.test` name with `DNS_IP` and forwards everything else
+to `DNS_UPSTREAM` (default `1.1.1.1`). Verify with
+`python3 scripts/validate_environment.py --dns <server LAN IP>`. Client setup options
+(router, `.test`-only split DNS on Linux/Windows): [USAGE.md §5](USAGE.md) and
+[docs/deployment.md](docs/deployment.md).
+
+**Hosts file:** print the line with:
 
 ```bash
 .venv/bin/python scripts/validate_environment.py --print-hosts               # 127.0.0.1 ... (same machine)
@@ -253,7 +263,8 @@ The suite does not need `/etc/hosts` entries: HTTP tests send the `Host` header 
 | `docker compose up`: *required variable … is missing* | Set `MEDIA_ROOT`, `ADMIN_PASSWORD`, `SECRET_KEY` in `.env`. |
 | App container unhealthy, `Permission denied` on media | Set `APP_UID`/`APP_GID` to a user that can read `MEDIA_ROOT` (`id -u`). |
 | Browser shows "Unknown host" (421) | The hostname is not one of the configured domains, or a typo in the hosts file. |
-| Browser cannot reach `filmhub.test` | Hosts file entry missing; check `getent hosts filmhub.test`. |
+| Browser cannot reach `filmhub.test` | Name does not resolve on that client; check `getent hosts filmhub.test`. With the DNS server: `nslookup filmhub.test <DNS_IP>`. |
+| `dns` container does not start | `DNS_IP` is not this machine's LAN IP, or port 53 on it is taken (`sudo ss -lunp 'sport = :53'`). |
 | Port 80 already in use | Set `HTTP_PORT=8080` (and links will include `:8080`). |
 | Posters are placeholders | Thumbnails are generated in the background after a scan; check `docker compose logs app`. |
 | Watch page plays no video | Browser lacks the codec (HEVC/AVI/MKV are served as-is, never transcoded). |
