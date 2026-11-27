@@ -1,0 +1,41 @@
+# Local configuration (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Runtime data: SQLite database, generated posters, HLS segments, logs
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Media must never be committed
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.m4v
+*.ts
+!frontend/static/**/*.ts
+*.vob
+*.VOB
+*.m3u8
+
+# Test artefacts
+tests/expected_results/*.json
+!tests/expected_results/README.md
+test-results/
+playwright-report/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
