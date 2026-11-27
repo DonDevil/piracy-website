@@ -1,0 +1,92 @@
+# Scenario engine configuration. Weights are relative (they need not sum to 100).
+# Values here are the defaults; SCENARIO_MODE / SCENARIO_SEED / COUNTDOWN_SECONDS
+# environment variables override them, and changes saved in the admin dashboard
+# override both (stored in SQLite, "Reset" in the dashboard returns to this file).
+
+scenarios:
+  mode: deterministic        # deterministic | randomized
+  seed: 12345
+
+  download:
+    countdown_seconds: 10
+    # Behaviour of each mirror endpoint.
+    behaviours:
+      instant: 18
+      countdown: 18
+      button_triggered: 12
+      advertisement_redirect: 12
+      redirect_chain: 8
+      session_dependent: 6
+      referer_dependent: 6
+      temporary_failure: 6     # HTTP 503 + Retry-After, recovers after N attempts
+      rate_limited: 4          # HTTP 429 + Retry-After
+      expired: 4               # HTTP 410 on the generated link
+      not_found: 3             # HTTP 404
+      broken: 3                # connection aborted / 500
+    # How the mirror link is presented on the movie detail page.
+    link_styles:
+      html_anchor: 45          # plain <a href="http://mirror-one.test/download/movie-001">
+      js_generated: 20         # href decoded and inserted by JavaScript
+      shortlink: 15            # via shortlink-one/two.test
+      onclick_window_open: 10  # <button> + window.open()
+      form_post: 10            # <form method="post">
+    broken_mode: abort         # abort (truncated body) | error (HTTP 500)
+    mirrors:
+      mirror-one.test: {enabled: true}
+      mirror-two.test: {enabled: true}
+      mirror-three.test: {enabled: true}
+
+  advertisements:
+    enabled: true
+    popup_probability: 0.35
+    popup_types:
+      window_open: 25
+      popunder: 20
+      multiple: 15
+      self_closing: 15
+      popup_redirect: 15
+      overlay_target_blank: 10
+    nested_redirect_probability: 0.30
+    max_redirect_depth: 5
+    redirect_kinds:
+      http_301: 10
+      http_302: 25
+      http_303: 10
+      http_307: 10
+      http_308: 5
+      javascript: 15
+      meta_refresh: 15
+      delayed_javascript: 10
+    final_destinations:
+      landing: 60
+      download_provider: 20
+      failure: 20
+    failure_kinds:
+      http_404: 40
+      http_500: 30
+      dead_host: 30
+    fake_download_button_probability: 0.6
+    iframe_probability: 0.5
+    tracking_enabled: true
+
+  streaming:
+    players:
+      direct: 50
+      iframe: 35
+      hls: 15
+
+  javascript:
+    enabled: true            # false = no JS-generated links, popups or delayed rendering
+    delayed_render_ms: 1500
+
+  failures:
+    enabled: true            # master switch for the page-level failures below
+    slow_page_probability: 0.08
+    slow_page_delay_ms: 3000
+    slow_body_probability: 0.05
+    slow_body_chunk_delay_ms: 400
+    malformed_html_probability: 0.10
+    broken_link_probability: 0.20
+    search_rate_limit_per_minute: 30
+    server_error_probability: 0.5   # chance per session that /top-rated returns 500
+    legacy_redirects: true          # /film/<id> 301, /movies/<id> 308, /go/<id> 302

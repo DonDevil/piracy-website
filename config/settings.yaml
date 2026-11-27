@@ -1,0 +1,72 @@
+# Static application settings. Machine-specific values (paths, credentials,
+# seed) live in environment variables / .env, not here.
+
+site:
+  name: FilmHub
+  tagline: Watch & download movies in HD
+  page_size: 24            # catalogue / search page size
+  home_section_size: 12    # cards per homepage section
+  related_count: 8
+
+# Hostnames served by the application. Caddy (proxy/Caddyfile) must list the same names.
+hosts:
+  main: filmhub.test
+  main_alias: www.filmhub.test
+  catalog: catalog.filmhub.test
+  admin: admin.filmhub.test
+  ads: [ads-one.test, ads-two.test, ads-three.test]
+  mirrors: [mirror-one.test, mirror-two.test, mirror-three.test]
+  streams: [stream-one.test, stream-two.test]
+  shortlinks: [shortlink-one.test, shortlink-two.test]
+  trackers: [tracker-one.test, tracker-two.test]
+  # Deliberately unresolvable host used as an advertisement "failure destination".
+  dead_host: dead-ads.invalid
+
+media:
+  # Extensions are matched case-insensitively. Anything else is ignored.
+  extensions: [.mp4, .mkv, .avi, .mov, .webm, .m4v, .ts]
+  ffprobe_timeout_seconds: 30
+  probe_workers: 3
+  scan_on_startup: true    # background scan when the app starts
+
+posters:
+  generate_thumbnails: true
+  width: 320
+  height: 480
+  seek_fraction: 0.18      # take the frame at 18% of the runtime ...
+  max_seek_seconds: 900    # ... but never later than 15 minutes in
+  timeout_seconds: 60
+  workers: 2
+
+hls:
+  enabled: true
+  segment_seconds: 6
+  # HLS test mode remuxes (no re-encode) only the first N seconds of a film.
+  max_duration_seconds: 300
+  cache_max_items: 2       # keep at most N generated movies on disk (LRU)
+  cache_ttl_minutes: 60
+  startup_timeout_seconds: 30
+  copy_video_codecs: [h264]
+  copy_audio_codecs: [aac, mp3]
+
+logging:
+  request_log_max_rows: 200000
+  event_log_max_rows: 200000
+  redirect_log_max_rows: 100000
+  session_max_rows: 50000
+  retention_days: 7
+  prune_interval_minutes: 10
+  log_static_requests: false
+  app_log_max_bytes: 5000000
+  app_log_backups: 3
+
+downloads:
+  token_ttl_minutes: 60
+  temporary_failure_attempts: 2      # 503 responses before a "temporary_failure" mirror recovers
+  temporary_failure_retry_after: 3
+  rate_limit_retry_after: 5          # seconds a client must wait after a 429
+  chunk_size: 262144                 # bytes per read when streaming media
+
+sessions:
+  cookie_name: fhsid
+  max_age_days: 7
