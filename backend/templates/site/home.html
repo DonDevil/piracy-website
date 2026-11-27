@@ -1,0 +1,57 @@
+{% extends "site/base.html" %}
+{% from "common/macros.html" import card, pager %}
+{% block bodyclass %}home{% endblock %}
+{% block content %}
+{% if featured %}
+<section class="hero" aria-label="Featured">
+  {% for m in featured %}
+  <a class="hero-item{% if loop.first %} active{% endif %}" href="{{ m.url }}">
+    <img src="{{ m.poster_url }}" alt="{{ m.title }}" width="320" height="480">
+    <div class="hero-text"><span class="tag">Featured</span><h2>{{ m.title }}</h2><p>{{ m.display_year }} &middot; {{ m.quality }} &middot; {{ m.runtime }}</p><span class="btn">Watch now</span></div>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="section-head"><h2>Recently Added</h2><a href="{{ urls.catalog('/') }}">View all &raquo;</a></div>
+  <div class="grid">{% for m in recent %}{{ card(m) }}{% endfor %}</div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Popular Movies</h2><a href="{{ urls.catalog('/', sort='popular') }}">More &raquo;</a></div>
+  {% if popular is not none %}
+  <div class="grid">{% for m in popular %}{{ card(m) }}{% endfor %}</div>
+  {% else %}
+  <div class="grid" id="popular" data-delayed-src="/api/movies?sort=popular&size={{ site.home_section_size }}" data-delay="{{ delayed_ms }}"><p class="loading">Loading popular movies&hellip;</p></div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Latest Releases</h2><a href="{{ urls.catalog('/', sort='year') }}">More &raquo;</a></div>
+  <div class="grid">{% for m in latest %}{{ card(m, lazy="js") }}{% endfor %}</div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Latest Additions</h2><a href="{{ urls.main('/latest') }}">Browse latest &raquo;</a></div>
+  <div class="grid" id="latest-additions" data-ajax-src="/api/movies?sort=added&size=6&page=2"><noscript><p>Enable JavaScript to see more.</p></noscript></div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Genres</h2></div>
+  <ul class="chips">{% for g, n in facets.genres %}<li><a href="{{ urls.catalog('/genre/' ~ g|urlencode) }}">{{ g }} ({{ n }})</a></li>{% endfor %}
+  {% for l, n in facets.languages %}<li><a href="{{ urls.catalog('/language/' ~ l|urlencode) }}">{{ l }} ({{ n }})</a></li>{% endfor %}</ul>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>All Movies</h2><span class="muted">{{ all_movies.total }} titles</span></div>
+  <div class="grid">{% for m in all_movies.items %}{{ card(m, lazy="js") }}{% endfor %}</div>
+  {% if all_movies.pages > 1 %}
+  <nav class="pagination" aria-label="Pagination">
+    {% if all_movies.page > 1 %}<a href="/?page={{ all_movies.page - 1 }}" rel="prev">&laquo; Prev</a>{% endif %}
+    {% for n in range(1, all_movies.pages + 1) %}{% if n == all_movies.page %}<span class="current">{{ n }}</span>{% else %}<a href="/?page={{ n }}">{{ n }}</a>{% endif %}{% endfor %}
+    {% if all_movies.page < all_movies.pages %}<a href="/?page={{ all_movies.page + 1 }}" rel="next">Next &raquo;</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "site/base.html" %}
+{% block title %}Browse all movies - {{ site.name }}{% endblock %}
+{% block content %}
+<h1>Browse</h1>
+<p class="muted">Scroll down to load more movies.</p>
+<div class="grid" id="infinite" data-src="/api/movies?sort=title&size=12"></div>
+<div id="infinite-sentinel" class="loading">Loading&hellip;</div>
+<noscript><p>This page requires JavaScript. Use the <a href="{{ urls.catalog('/') }}">catalogue</a> instead.</p></noscript>
+{% endblock %}

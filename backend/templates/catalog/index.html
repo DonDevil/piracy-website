@@ -1,0 +1,22 @@
+{% extends "site/base.html" %}
+{% from "common/macros.html" import card, pager %}
+{% block title %}{{ heading }}{% if result.page > 1 %} - Page {{ result.page }}{% endif %} - {{ site.name }} Catalogue{% endblock %}
+{% block bodyclass %}catalog{% endblock %}
+{% block content %}
+<h1>{{ heading }} <small class="muted">{{ result.total }} titles</small></h1>
+<form class="filters" method="get" action="{{ base_path }}">
+  {% if base_path == "/" %}
+  <select name="genre" aria-label="Genre"><option value="">All genres</option>{% for g, n in facets.genres %}<option value="{{ g }}"{% if g == sel_genre %} selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+  <select name="year" aria-label="Year"><option value="">All years</option>{% for y, n in facets.years %}<option value="{{ y }}"{% if y == sel_year %} selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+  <select name="language" aria-label="Language"><option value="">All languages</option>{% for l, n in facets.languages %}<option value="{{ l }}"{% if l == sel_language %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="quality" aria-label="Quality"><option value="">Any quality</option>{% for ql, n in facets.qualities %}<option value="{{ ql }}"{% if ql == sel_quality %} selected{% endif %}>{{ ql }}</option>{% endfor %}</select>
+  <input type="search" name="q" value="{{ q }}" placeholder="Title contains...">
+  {% endif %}
+  <select name="sort" aria-label="Sort">{% for key, label in sort_labels.items() %}<option value="{{ key }}"{% if key == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">Apply</button>
+</form>
+{% if result.items %}
+<div class="grid">{% for m in result.items %}{{ card(m, lazy="js") }}{% endfor %}</div>
+{% else %}<p class="muted">No movies match these filters.</p>{% endif %}
+{{ pager(result, page_url) }}
+{% endblock %}

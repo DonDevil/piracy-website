@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ status_code }} {{ title }}</title>
+<link rel="stylesheet" href="/static/css/{{ 'site' if kind in ('site', 'shortlink') else kind if kind in ('mirror', 'ads', 'stream') else 'site' }}.css">
+</head>
+<body class="error-page kind-{{ kind }}">
+<div class="error-box">
+  {% if kind == "site" %}<a class="logo" href="{{ urls.main('/') }}"><span>FILM</span>HUB</a>{% endif %}
+  <h1>{{ status_code }}</h1>
+  <h2>{{ title }}</h2>
+  <p>{{ message or "Sorry, we could not find what you were looking for." }}</p>
+  {% if kind == "site" %}<p><a class="btn" href="{{ urls.main('/') }}">Back to homepage</a> <a class="btn" href="{{ urls.catalog('/') }}">Browse movies</a></p>{% endif %}
+</div>
+</body></html>

@@ -1,0 +1,24 @@
+{% extends "site/base.html" %}
+{% block title %}Watch {{ movie.title }} ({{ movie.display_year }}) Online Free - {{ site.name }}{% endblock %}
+{% block bodyclass %}watch-page{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{{ urls.main('/') }}">Home</a> &rsaquo; <a href="{{ movie.url }}">{{ movie.title }}</a> &rsaquo; <span>Watch</span></nav>
+<h1>Watch {{ movie.title }} ({{ movie.display_year }})</h1>
+<div class="player-wrap">
+{% if stream.player == "direct" %}
+  <video id="player" class="player" controls preload="metadata" poster="{{ movie.poster_url }}" data-movie="{{ movie.slug }}">
+    <source src="{{ stream.media_url }}" type="{{ stream.mime_type }}">
+    Your browser does not support HTML5 video.
+  </video>
+{% elif stream.player == "iframe" %}
+  <div id="embed-holder" class="player embed" data-embed="{{ stream.embed_url }}"></div>
+  <noscript><iframe src="{{ stream.embed_url }}" class="player" allowfullscreen></iframe></noscript>
+{% elif stream.player == "hls" %}
+  <video id="player" class="player" controls preload="none" poster="{{ movie.poster_url }}" data-hls="{{ stream.hls_url }}" data-movie="{{ movie.slug }}"></video>
+{% endif %}
+</div>
+<p class="muted">Server: {{ "StreamOne HLS" if stream.player == "hls" else ("StreamTwo Embed" if stream.player == "iframe" else "StreamOne Direct") }} &middot; {{ movie.quality }} &middot; {{ movie.runtime }}</p>
+<p><a class="btn" href="{{ movie.url }}#downloads">&#11015; Download instead</a></p>
+{% endblock %}
+{% block preload %}<script type="application/json" id="fh-cfg">{{ {"m": movie.slug}|tojson }}</script>{% endblock %}
+{% block scripts %}{% if stream.player == "hls" %}<script src="/static/js/vendor/hls.light.min.js"></script>{% endif %}<script src="/static/js/player.js" defer></script>{% endblock %}

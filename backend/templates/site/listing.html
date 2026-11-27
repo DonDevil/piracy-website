@@ -1,0 +1,7 @@
+{% extends "site/base.html" %}
+{% from "common/macros.html" import card %}
+{% block title %}{{ heading }} - {{ site.name }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<div class="grid">{% for m in movies.items %}{{ card(m) }}{% endfor %}</div>
+{% endblock %}

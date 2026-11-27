@@ -1,0 +1,85 @@
+{% extends "site/base.html" %}
+{% from "common/macros.html" import card, banner %}
+{% block title %}{{ movie.title }} ({{ movie.display_year }}) Full Movie Download {{ movie.quality }} - {{ site.name }}{% endblock %}
+{% block description %}Download {{ movie.title }} ({{ movie.display_year }}) in {{ movie.quality }}. Watch online free on {{ site.name }}.{% endblock %}
+{% block bodyclass %}movie-page{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{{ urls.main('/') }}">Home</a> &rsaquo; <a href="{{ urls.catalog('/') }}">Movies</a> &rsaquo; <span>{{ movie.title }}</span></nav>
+<article class="movie" itemscope itemtype="https://schema.org/Movie">
+  <h1 class="movie-title"><span itemprop="name">{{ movie.title }}</span> <span class="year">({{ movie.display_year }})</span></h1>
+  {% if not movie.available %}<p class="notice warn">This title is temporarily unavailable. Mirrors may not work.</p>{% endif %}
+  <div class="movie-main">
+    <div class="movie-poster"><img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster" itemprop="image" width="320" height="480"></div>
+    <div class="movie-info">
+      {% if plan.page_flags.malformed_html %}
+      <div class="info"><p>Uploaded by <b>FilmHub Team<p>Quality: <i class=hd-tag>{{ movie.quality }}</div></span>
+      <table class=specs><tr><td>Format<td>{{ movie.extension|upper }}<tr><td>Source<td>Web
+      {% endif %}
+      <dl class="facts">
+        <dt>Genre:</dt><dd itemprop="genre">{{ movie.genre }}</dd>
+        <dt>Language:</dt><dd>{{ movie.language }}</dd>
+        <dt>Year:</dt><dd>{{ movie.display_year }}</dd>
+        <dt>Runtime:</dt><dd>{{ movie.runtime }}</dd>
+        <dt>Resolution:</dt><dd>{{ movie.resolution }} ({{ movie.quality }})</dd>
+        <dt>File size:</dt><dd>{{ movie.size_human }}</dd>
+        <dt>Codec:</dt><dd>{{ (movie.video_codec or 'unknown')|upper }}{% if movie.audio_codec %} / {{ movie.audio_codec|upper }}{% endif %}</dd>
+        {% if movie.cast_info %}<dt>Cast:</dt><dd>{{ movie.cast_info }}</dd>{% endif %}
+      </dl>
+      <div class="description" itemprop="description">
+        <h2>Description</h2>
+        <p>{{ movie.description or ("No description is available for " ~ movie.title ~ " yet.") }}</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="downloads" id="downloads">
+    <h2>Download Options</h2>
+    {% if ads.fake_download %}
+    <a class="btn btn-fake" href="{{ ads.fake_download.entry_url }}" target="_blank" rel="nofollow sponsored" data-fake="1">&#9889; HIGH SPEED DOWNLOAD ({{ movie.quality }})</a>
+    {% endif %}
+    <ul class="mirror-list">
+    {% for l in plan.mirrors %}
+      <li class="mirror">
+        {% if l.link_style in ("html_anchor", "shortlink") %}
+        <a class="btn btn-dl" href="{{ l.html_href }}" rel="nofollow" data-mirror="{{ l.index }}">&#11015; {{ l.label }}</a>
+        {% elif l.link_style == "js_generated" %}
+        <a class="btn btn-dl js-link" href="#downloads" data-x="{{ l.encoded }}" rel="nofollow" data-mirror="{{ l.index }}">&#11015; {{ l.label }}</a>
+        {% elif l.link_style == "onclick_window_open" %}
+        <button class="btn btn-dl" type="button" data-open="{{ l.encoded }}" data-mirror="{{ l.index }}">&#11015; {{ l.label }}</button>
+        {% elif l.link_style == "form_post" %}
+        <form class="dl-form" method="post" action="{{ l.form.action }}">
+          {% for k, val in l.form.fields.items() %}<input type="hidden" name="{{ k }}" value="{{ val }}">{% endfor %}
+          <button class="btn btn-dl" type="submit" data-mirror="{{ l.index }}">&#11015; {{ l.label }}</button>
+        </form>
+        {% endif %}
+        <span class="mirror-meta">{{ l.brand }} &middot; {{ movie.size_human }} &middot; {{ movie.extension|upper|replace('.', '') }}</span>
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+
+  <section class="stream-online">
+    <h2>Stream Online</h2>
+    <a class="btn btn-watch" href="{{ plan.stream.watch_url }}">&#9654; WATCH ONLINE</a>
+  </section>
+
+  <section class="ad-zone">
+    {{ banner(ads.inline, "inline-ad") }}
+    {% if ads.sidebar_iframe %}<div class="ad ad-frame" data-frame-src="{{ ads.sidebar_iframe.frame_url }}" data-w="300" data-h="250"><span class="ad-label">Advertisement</span></div>{% endif %}
+  </section>
+
+  <section class="related">
+    <h2>Related Movies</h2>
+    <div class="grid">
+      {% for m in plan.related %}{{ card(m, lazy="js") }}{% endfor %}
+      {% if plan.broken_related %}<article class="card"><a class="card-link" href="{{ plan.broken_related.url }}"><div class="poster"><img src="/static/images/blank.svg" alt=""></div><h3 class="card-title">{{ plan.broken_related.title }}</h3></a></article>{% endif %}
+    </div>
+  </section>
+</article>
+{% endblock %}
+{% block preload %}
+{% if plan.popup %}
+{% if plan.popup.type == "overlay_target_blank" %}<a id="fh-overlay" href="{{ plan.popup.urls[0] }}" target="_blank" rel="noopener" aria-hidden="true"></a>{% endif %}
+<script type="application/json" id="fh-cfg">{{ {"pu": {"t": plan.popup.type, "u": plan.popup.urls}, "m": movie.slug}|tojson }}</script>
+{% else %}<script type="application/json" id="fh-cfg">{{ {"m": movie.slug}|tojson }}</script>{% endif %}
+{% endblock %}

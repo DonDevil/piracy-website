@@ -1,0 +1,70 @@
+{% from "common/macros.html" import banner, tracking_tags %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.name }} - {{ site.tagline }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ site.name }}: watch and download movies in HD. Fast mirrors, no registration.{% endblock %}">
+<link rel="icon" href="/static/images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/site.css">
+{% block head %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="{{ urls.main('/') }}"><span>FILM</span>HUB</a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <nav class="mainnav">
+      <a href="{{ urls.main('/') }}">Home</a>
+      <a href="{{ urls.catalog('/') }}">Movies</a>
+      <a href="{{ urls.main('/genres') }}">Genres</a>
+      <a href="{{ urls.main('/browse') }}">Browse</a>
+      <a href="{{ urls.main('/latest') }}">Latest</a>
+      <a href="{{ urls.main('/top-rated') }}">Top Rated</a>
+      <a href="{{ urls.main('/premium') }}" class="premium">4K Premium</a>
+    </nav>
+    <form class="search" action="{{ urls.main('/search') }}" method="get" role="search">
+      <input type="search" name="q" placeholder="Search movies..." value="{{ q|default('') }}" aria-label="Search">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
+<div class="header-ad">{{ banner(ads.header) }}</div>
+<div class="layout">
+  <main class="content">{% block content %}{% endblock %}</main>
+  <aside class="sidebar">
+    {{ banner(ads.sidebar) }}
+    {% block sidebar %}{% endblock %}
+    <section class="widget">
+      <h4>Genres</h4>
+      <ul class="taglist">{% for g, n in facets.genres %}<li><a href="{{ urls.catalog('/genre/' ~ g|urlencode) }}">{{ g }} <small>({{ n }})</small></a></li>{% endfor %}</ul>
+    </section>
+    <section class="widget">
+      <h4>Years</h4>
+      <ul class="taglist">{% for y, n in facets.years %}<li><a href="{{ urls.main('/year/' ~ y) }}">{{ y }}</a></li>{% endfor %}</ul>
+    </section>
+    <section class="widget">
+      <h4>Quality</h4>
+      <ul class="taglist">{% for ql, n in facets.qualities %}<li><a href="{{ urls.catalog('/quality/' ~ ql) }}">{{ ql }} <small>({{ n }})</small></a></li>{% endfor %}</ul>
+    </section>
+  </aside>
+</div>
+<footer class="footer">
+  <div class="footer-ad">{{ banner(ads.footer) }}</div>
+  <nav class="footer-links">
+    <a href="{{ urls.main('/dmca.html') }}">DMCA</a>
+    <a href="{{ urls.main('/faq.html') }}">FAQ</a>
+    <a href="{{ urls.main('/contact.html') }}">Contact</a>
+    <a href="{{ urls.main('/privacy.html') }}">Privacy</a>
+    <a href="{{ urls.main('/request-movie') }}">Request a movie</a>
+    <a href="{{ urls.main('/sitemap.xml') }}">Sitemap</a>
+    <a href="{{ urls.main('/old-archive/index.php') }}">Old archive</a>
+  </nav>
+  <p class="copy">&copy; {{ site.name }}. All files are hosted by third-party providers.</p>
+</footer>
+{{ tracking_tags(tracking) }}
+{% block preload %}{% endblock %}
+<script src="/static/js/site.js" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

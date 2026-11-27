@@ -1,0 +1,8 @@
+{% extends "site/base.html" %}
+{% block title %}Latest uploads - {{ site.name }}{% endblock %}
+{% block content %}
+<h1>Latest Uploads</h1>
+<div class="grid" id="ajax-list" data-src="/api/movies?sort=added&size=12"></div>
+<nav class="pagination" id="ajax-pager"></nav>
+<noscript><p>This page requires JavaScript. Use the <a href="{{ urls.catalog('/') }}">catalogue</a> instead.</p></noscript>
+{% endblock %}

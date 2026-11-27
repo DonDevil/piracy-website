@@ -1,0 +1,13 @@
+{% extends "site/base.html" %}
+{% block title %}Genres - {{ site.name }}{% endblock %}
+{% block content %}
+<h1>Browse by category</h1>
+<h2>Genres</h2>
+<ul class="chips">{% for g, n in facets.genres %}<li><a href="{{ urls.main('/genre/' ~ g|urlencode) }}">{{ g }} ({{ n }})</a></li>{% endfor %}</ul>
+<h2>Languages</h2>
+<ul class="chips">{% for l, n in facets.languages %}<li><a href="{{ urls.catalog('/language/' ~ l|urlencode) }}">{{ l }} ({{ n }})</a></li>{% else %}<li class="muted">No language information yet.</li>{% endfor %}</ul>
+<h2>Release years</h2>
+<ul class="chips">{% for y, n in facets.years %}<li><a href="{{ urls.main('/year/' ~ y) }}">{{ y }} ({{ n }})</a></li>{% endfor %}</ul>
+<h2>Quality</h2>
+<ul class="chips">{% for ql, n in facets.qualities %}<li><a href="{{ urls.catalog('/quality/' ~ ql) }}">{{ ql }} ({{ n }})</a></li>{% endfor %}</ul>
+{% endblock %}

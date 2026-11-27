@@ -1,0 +1,24 @@
+{% extends "site/base.html" %}
+{% block title %}{{ page|upper if page in ("dmca", "faq") else page|title }} - {{ site.name }}{% endblock %}
+{% block content %}
+{% if page == "dmca" %}
+<h1>DMCA</h1><p>{{ site.name }} does not host any files. All content is provided by non-affiliated third parties. To file a takedown notice, use the contact page.</p>
+{% elif page == "faq" %}
+<h1>FAQ</h1>
+<h3>Why does the download take 10 seconds?</h3><p>Some mirrors use a waiting period to reduce server load.</p>
+<h3>A mirror does not work</h3><p>Try another mirror. Links are refreshed regularly.</p>
+<h3>Do I need an account?</h3><p>No. 4K files are available to <a href="{{ urls.main('/premium') }}">premium members</a>.</p>
+{% elif page == "contact" %}
+<h1>Contact</h1><p>Use the <a href="{{ urls.main('/request-movie') }}">request form</a>.</p>
+{% elif page == "privacy" %}
+<h1>Privacy</h1><p>We use cookies and third-party analytics to improve the service.</p>
+{% elif page == "request" %}
+<h1>Request a movie</h1>
+{% if sent %}<p class="notice">Thanks! Your request was received.</p>{% endif %}
+<form method="post" action="{{ urls.main('/request-movie') }}" class="request-form">
+  <label>Movie title <input name="title" required></label>
+  <label>Year <input name="year" inputmode="numeric"></label>
+  <button class="btn" type="submit">Send request</button>
+</form>
+{% endif %}
+{% endblock %}

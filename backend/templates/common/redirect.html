@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% if mode == "meta" %}<meta http-equiv="refresh" content="0;url={{ target }}">{% endif %}
+<title>{{ "Redirecting..." if mode != "delayed" else "Please wait..." }}</title>
+<link rel="stylesheet" href="/static/css/ads.css">
+</head>
+<body class="redirect-page">
+<div class="redirect-box">
+  {% if mode == "delayed" %}
+  <h1>Please wait</h1>
+  <p>You will be redirected in <b id="secs">{{ delay }}</b> seconds&hellip;</p>
+  {% else %}<p>Redirecting&hellip;</p>{% endif %}
+  <noscript><p><a href="{{ target }}">Continue</a></p></noscript>
+</div>
+{% if mode == "js" %}<script>window.location.replace({{ target|tojson }});</script>
+{% elif mode == "delayed" %}<script>(function(){var n={{ delay }},el=document.getElementById('secs');var t=setInterval(function(){n--;el.textContent=n;if(n<=0){clearInterval(t);window.location.href={{ target|tojson }};}},1000);})();</script>{% endif %}
+</body></html>

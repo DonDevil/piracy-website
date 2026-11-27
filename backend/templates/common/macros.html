@@ -1,0 +1,40 @@
+{% macro banner(ad, cls="") -%}
+{% if ad %}<div class="ad ad-{{ ad.slot }} {{ cls }}" data-ad-slot="{{ ad.slot }}">
+  <span class="ad-label">Advertisement</span>
+  <a href="{{ ad.entry_url }}" target="_blank" rel="nofollow sponsored noopener"><img src="{{ ad.creative_url }}" width="{{ ad.width }}" height="{{ ad.height }}" alt="Sponsored"></a>
+</div>{% endif %}
+{%- endmacro %}
+
+{% macro card(m, lazy="native") -%}
+<article class="card">
+  <a class="card-link" href="{{ m.url }}" title="{{ m.title }}">
+    <div class="poster">
+      {% if lazy == "js" %}<img class="lazy" src="/static/images/blank.svg" data-src="{{ m.poster_url }}" alt="{{ m.title }} poster" width="320" height="480"><noscript><img src="{{ m.poster_url }}" alt="{{ m.title }} poster"></noscript>
+      {% else %}<img src="{{ m.poster_url }}" loading="lazy" alt="{{ m.title }} poster" width="320" height="480">{% endif %}
+      <span class="badge">{{ m.quality }}</span>
+    </div>
+    <h3 class="card-title">{{ m.title }}</h3>
+    <p class="card-meta">{{ m.display_year }} &middot; {{ m.runtime }}</p>
+  </a>
+</article>
+{%- endmacro %}
+
+{% macro pager(result, page_url) -%}
+{% if result.pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% if result.page > 1 %}<a href="{{ page_url(result.page - 1) }}" rel="prev">&laquo; Prev</a>{% endif %}
+  {% for n in range(1, result.pages + 1) %}
+    {% if n == result.page %}<span class="current">{{ n }}</span>
+    {% elif n <= 2 or n > result.pages - 2 or (n - result.page)|abs <= 2 %}<a href="{{ page_url(n) }}">{{ n }}</a>
+    {% elif n == 3 or n == result.pages - 2 %}<span class="gap">&hellip;</span>{% endif %}
+  {% endfor %}
+  {% if result.page < result.pages %}<a href="{{ page_url(result.page + 1) }}" rel="next">Next &raquo;</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro tracking_tags(tracking) -%}
+{% if tracking %}<script async src="{{ tracking.script_url }}"></script>
+<noscript><img src="{{ tracking.pixel_url }}" width="1" height="1" alt=""></noscript>
+<img class="px" src="{{ tracking.pixel_url }}" width="1" height="1" alt="">{% endif %}
+{%- endmacro %}

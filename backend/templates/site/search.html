@@ -1,0 +1,13 @@
+{% extends "site/base.html" %}
+{% from "common/macros.html" import card %}
+{% block title %}{% if q %}Search results for "{{ q }}"{% else %}Search{% endif %} - {{ site.name }}{% endblock %}
+{% block content %}
+<h1>{% if q %}Results for &ldquo;{{ q }}&rdquo;{% else %}Search movies{% endif %}</h1>
+{% if results is none %}<p class="muted">Type a title in the search box above.</p>
+{% elif results.total == 0 %}<p class="muted">No movies found. Try another title or <a href="{{ urls.main('/request-movie') }}">request it</a>.</p>
+{% else %}
+<p class="muted">{{ results.total }} result{{ "s" if results.total != 1 }}</p>
+<div class="grid">{% for m in results.items %}{{ card(m) }}{% endfor %}</div>
+{% if results.pages > 1 %}<nav class="pagination">{% for n in range(1, results.pages + 1) %}{% if n == results.page %}<span class="current">{{ n }}</span>{% else %}<a href="?q={{ q|urlencode }}&page={{ n }}">{{ n }}</a>{% endif %}{% endfor %}</nav>{% endif %}
+{% endif %}
+{% endblock %}
