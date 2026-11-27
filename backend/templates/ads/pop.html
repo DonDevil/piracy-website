@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ name }}</title><link rel="stylesheet" href="/static/css/ads.css">
+<style>.lp-hero{background:linear-gradient(135deg,{{ color }},#111)}</style></head>
+<body class="landing popup">
+<section class="lp-hero"><h1>{{ name }}</h1><p class="lp-line">{{ line }}</p>
+<a class="cta big" href="{{ plan.entry_url }}">{{ cta }}</a>
+{% if autoclose %}<p class="lp-timer">This window closes in <b id="secs">{{ autoclose }}</b>s</p>{% endif %}
+</section>
+<script>
+(function(){
+  {% if autoclose %}var n={{ autoclose }},el=document.getElementById('secs');
+  var t=setInterval(function(){n--;el.textContent=n;if(n<=0){clearInterval(t);window.close();}},1000);{% endif %}
+  {% if then == "redirect" %}setTimeout(function(){window.location.href={{ plan.entry_url|tojson }};},2000);{% endif %}
+})();
+</script>
+</body></html>

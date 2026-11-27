@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ name }} - {{ line }}</title><link rel="stylesheet" href="/static/css/ads.css">
+<style>.lp-hero{background:linear-gradient(135deg,{{ color }},#111)}</style></head>
+<body class="landing">
+<div class="lp-top">Sponsored &middot; {{ host }}</div>
+<section class="lp-hero">
+  <h1>{{ name }}</h1>
+  <p class="lp-line">{{ line }}</p>
+  <a class="cta big" href="/landing/{{ campaign }}?step=2">{{ cta }}</a>
+  <p class="lp-timer">Offer ends in <b>09:59</b></p>
+</section>
+<section class="lp-more"><h3>You may also like</h3><ul>{% for o in others %}<li><a href="/landing/{{ o }}">{{ o|replace('-', ' ')|title }}</a></li>{% endfor %}</ul></section>
+<footer class="lp-foot">This is a locally simulated advertisement for testing purposes.</footer>
+</body></html>

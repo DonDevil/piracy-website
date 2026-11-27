@@ -1,0 +1,17 @@
+{% from "common/macros.html" import banner %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your link is almost ready</title><link rel="stylesheet" href="/static/css/ads.css"></head>
+<body class="interstitial">
+<header><b>{{ host }}</b></header>
+{{ banner(ads.header) }}
+<main class="redirect-box">
+  <h1>Your link is almost ready</h1>
+  <p id="wait">Please wait <b id="secs">{{ seconds }}</b> seconds&hellip;</p>
+  <a id="getlink" class="cta big hidden" data-href="{{ target }}" href="#" rel="nofollow">Get Link</a>
+  <noscript><p><a href="{{ target }}">Get Link</a></p></noscript>
+</main>
+{{ banner(ads.sidebar) }}
+<script>
+(function(){var n={{ seconds }},el=document.getElementById('secs'),a=document.getElementById('getlink');
+var t=setInterval(function(){n--;el.textContent=n;if(n<=0){clearInterval(t);document.getElementById('wait').textContent='Your link is ready.';a.href=a.getAttribute('data-href');a.classList.remove('hidden');}},1000);})();
+</script>
+</body></html>
