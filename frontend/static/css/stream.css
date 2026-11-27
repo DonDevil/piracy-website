@@ -1,0 +1,5 @@
+html,body{margin:0;height:100%;background:#000;color:#ddd;font-family:Arial,sans-serif}
+.embed video{width:100%;height:100%;display:block;background:#000}
+.embed .brand{position:fixed;top:8px;right:10px;font-size:12px;opacity:.6;pointer-events:none}
+.stream-home{text-align:center;padding:80px 16px}
+.error-page{display:flex;justify-content:center;align-items:center;min-height:100vh}.error-box{text-align:center}

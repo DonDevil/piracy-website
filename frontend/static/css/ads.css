@@ -1,0 +1,13 @@
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#111;color:#fff}
+.ad{text-align:center;margin:10px auto}.ad img{max-width:100%;height:auto}.ad-label{display:block;font-size:10px;color:#888}
+.network header,.interstitial header,.lp-top{background:#000;padding:10px 16px;font-size:14px;color:#aaa}
+.network main{max-width:700px;margin:60px auto;text-align:center;padding:0 16px}
+.cta{display:inline-block;background:#ffeb3b;color:#111;font-weight:bold;padding:12px 26px;border-radius:30px;text-decoration:none;margin-top:12px}
+.cta.big{font-size:22px;padding:16px 40px}.hidden{display:none}
+.lp-hero{padding:70px 16px;text-align:center}.lp-hero h1{font-size:46px;margin:0}.lp-line{font-size:22px}
+.lp-timer{color:#ffeb3b}.lp-more{max-width:700px;margin:20px auto;padding:0 16px}.lp-more a{color:#9cf}
+.lp-foot{text-align:center;font-size:11px;color:#777;padding:20px}
+.redirect-page,.interstitial{min-height:100vh}.redirect-box{max-width:600px;margin:80px auto;text-align:center;padding:0 16px}
+.popup .lp-hero{padding:40px 16px}
+.error-page{display:flex;justify-content:center;align-items:center;min-height:100vh}.error-box{text-align:center}
+.error-box h1{font-size:80px;margin:0;color:#ffeb3b}
