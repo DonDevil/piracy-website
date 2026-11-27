@@ -1,0 +1,55 @@
+# FilmHub synthetic environment - hostname based routing (HTTP only, LAN use).
+# Every hostname below must resolve to this machine (see docs/deployment.md).
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+(app) {
+	# Static assets are served by Caddy directly; everything else goes to FastAPI.
+	handle /static/* {
+		root * /srv
+		file_server
+		header Cache-Control "public, max-age=3600"
+	}
+	handle {
+		reverse_proxy app:8000 {
+			# stream bodies immediately (slow-body / media / truncated-response scenarios)
+			flush_interval -1
+		}
+	}
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Main site alias -> canonical host
+http://www.filmhub.test {
+	redir http://filmhub.test{uri} permanent
+}
+
+# Public simulated sites
+http://filmhub.test, http://catalog.filmhub.test,
+http://ads-one.test, http://ads-two.test, http://ads-three.test,
+http://mirror-one.test, http://mirror-two.test, http://mirror-three.test,
+http://stream-one.test, http://stream-two.test,
+http://shortlink-one.test, http://shortlink-two.test,
+http://tracker-one.test, http://tracker-two.test {
+	import app
+}
+
+# Administration dashboard + ground-truth API (HTTP Basic auth in the app, private networks only)
+http://admin.filmhub.test {
+	@outside not remote_ip private_ranges
+	respond @outside "Forbidden" 403
+	import app
+}
+
+# Anything else (unknown Host header)
+http:// {
+	respond "Unknown host" 421
+}

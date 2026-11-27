@@ -1,0 +1,72 @@
+# FilmHub synthetic piracy-site environment.
+#   cp .env.example .env   # set MEDIA_ROOT, ADMIN_PASSWORD, SECRET_KEY
+#   docker compose up -d --build
+name: filmhub
+
+services:
+  app:
+    build: .
+    image: filmhub-app:latest
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment:
+      MEDIA_ROOT: /media                      # container path of the read-only bind mount below
+      DATABASE_PATH: /app/data/mock_site.db
+      DATA_DIR: /app/data
+      LOGS_DIR: /app/logs
+      ENV_FILE: /dev/null                     # configuration comes from the variables below
+      APP_ENV: ${APP_ENV:-development}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      SCENARIO_MODE: ${SCENARIO_MODE:-deterministic}
+      SCENARIO_SEED: ${SCENARIO_SEED:-12345}
+      COUNTDOWN_SECONDS: ${COUNTDOWN_SECONDS:-10}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      PUBLIC_PORT: ${HTTP_PORT:-80}
+      GENERATE_THUMBNAILS: ${GENERATE_THUMBNAILS:-true}
+      SCAN_ON_STARTUP: ${SCAN_ON_STARTUP:-true}
+    volumes:
+      - ${MEDIA_ROOT:?set MEDIA_ROOT in .env}:/media:ro
+      - ./data:/app/data
+      - ./logs:/app/logs
+    expose:
+      - "8000"                                # internal network only, never published
+    networks: [filmhub]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${HTTP_PORT:-80}:80"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/static:/srv/static:ro
+      - caddy_data:/data
+    networks: [filmhub]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "--header", "Host: filmhub.test", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  filmhub: {}
+
+volumes:
+  caddy_data: {}
