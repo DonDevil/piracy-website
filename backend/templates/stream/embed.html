@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ movie.title }} - {{ host.split('.')[0]|replace('-', ' ')|title }} Player</title><link rel="stylesheet" href="/static/css/stream.css"></head>
+<body class="embed">
+<video id="player" controls preload="metadata" playsinline data-movie="{{ movie.slug }}">
+  <source src="{{ media_url }}" type="{{ movie.mime_type }}">
+</video>
+<div class="brand">&#9654; {{ host.split('.')[0]|replace('-', ' ')|title }}</div>
+<script src="/static/js/player.js" defer></script>
+</body></html>
