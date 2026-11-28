@@ -114,6 +114,12 @@ crawler's compose service, or point it at the host's LAN IP.
 *Browser automation without hosts file:* Chromium accepts
 `--host-resolver-rules="MAP *.test 127.0.0.1"` (this is what the test suite uses).
 
+### 4c. Ubuntu client with a local `.test` forwarder
+
+For a client whose server is on another PC and that must keep internet DNS while the server is off: a
+local dnsmasq (`127.0.0.1:5300`) forwards only `*.test` to the server and `systemd-resolved` routes
+`~test` to it. Exact manual steps, verification and undo: [USAGE.md §5 C](../USAGE.md).
+
 ## 5. Keep it on the LAN
 
 * Caddy publishes `${BIND_ADDRESS}:${HTTP_PORT}` (default `0.0.0.0:80`). To restrict it to one

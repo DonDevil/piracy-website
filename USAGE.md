@@ -109,7 +109,8 @@ tells them apart by the name in the address bar. Opening the bare IP (`http://12
 `http://192.168.x.x/`) shows **"Unknown host" (421)**. This is expected.
 
 Every computer that should open the site must resolve these names to the server. There are two
-ways; use **A** for a LAN with several computers and **B** for a quick single-machine setup.
+ways; use **A** for a LAN with several computers and **B** for a quick single-machine setup. For an Ubuntu
+client whose server is on another PC, **C** is the most reliable.
 
 ### A. Built-in DNS server (recommended for LAN clients)
 
@@ -172,6 +173,114 @@ getent hosts filmhub.test
 4. In an Administrator command prompt run `ipconfig /flushdns`, then `ping filmhub.test`.
 
 To undo it later, delete that line from the hosts file again.
+
+### C. Ubuntu client with a local `.test` forwarder (most reliable, server on another machine)
+
+> **Use this when the server runs on another PC (example: `192.168.29.136`) and this Ubuntu client must
+> keep working internet even when that server is off.** It forwards **only** `*.test` to the server.
+> All other names keep using your router's DNS, so nothing else is affected.
+
+Why not the one-line `resolvectl dns <iface> <server>` from option A? That adds the server to the
+connection's DNS list **next to** the router's DNS. `systemd-resolved` then switches between them after a
+timeout, and when it lands on the router, `.test` returns "not found" even though the server is fine.
+Pinning the server as the *only* DNS fixes that but kills all DNS whenever the server is off. This
+setup avoids both problems.
+
+**Step 0: remove old workarounds (the hosts file wins over DNS).**
+
+```bash
+grep test /etc/hosts                       # any line like "127.0.0.1 filmhub.test ..." must go
+sudo sed -i.bak '/filmhub\.test/d' /etc/hosts   # deletes it, backup in /etc/hosts.bak
+```
+
+If you had pinned DNS on the connection earlier, reset it (replace `<connection>` with the name from
+`nmcli con show --active`):
+
+```bash
+nmcli con mod <connection> ipv4.dns '' ipv4.dns-search '' ipv4.ignore-auto-dns no ipv6.ignore-auto-dns no
+nmcli con up <connection>
+```
+
+**Step 1: the forwarder config.** Replace `192.168.29.136` with your server's IP everywhere below.
+
+```bash
+sudo tee /etc/test-dnsmasq.conf >/dev/null <<'CONF'
+port=5300
+listen-address=127.0.0.1
+bind-interfaces
+no-resolv
+no-hosts
+cache-size=0
+server=/test/192.168.29.136
+CONF
+```
+
+Port 5300 is used because 5353 is taken by mDNS (avahi). `/usr/sbin/dnsmasq` comes with
+`dnsmasq-base`, which Ubuntu Desktop already has (`sudo apt install dnsmasq-base` otherwise).
+Do **not** install or enable the full `dnsmasq` service; it would fight for port 53.
+
+**Step 2: run it as a service (starts at boot, restarts on failure).**
+
+```bash
+sudo tee /etc/systemd/system/test-dnsmasq.service >/dev/null <<'UNIT'
+[Unit]
+Description=Local forwarder for .test -> FilmHub DNS
+After=network.target
+Before=systemd-resolved.service
+
+[Service]
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/test-dnsmasq.conf --user=nobody --pid-file=
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl enable --now test-dnsmasq
+```
+
+**Step 3: tell `systemd-resolved` to send only `.test` to it.**
+
+```bash
+sudo mkdir -p /etc/systemd/resolved.conf.d
+sudo tee /etc/systemd/resolved.conf.d/test-split.conf >/dev/null <<'CONF'
+[Resolve]
+DNS=127.0.0.1:5300
+Domains=~test
+CONF
+sudo systemctl restart systemd-resolved
+```
+
+**Step 4: verify.**
+
+```bash
+systemctl is-active test-dnsmasq        # active
+resolvectl status | head -8             # Global: DNS Servers 127.0.0.1:5300, DNS Domain ~test
+getent hosts filmhub.test               # -> the server's IP
+curl -I http://filmhub.test/            # HTTP 200
+getent hosts example.com                # internet still resolves
+```
+
+Check the "server is off" case: `.test` fails right away while `example.com` still resolves. Stop the
+server's `dns` container (or block it with `sudo iptables -I OUTPUT -d <server-ip> -p udp --dport 53 -j DROP`
+and delete the rule with `-D` afterwards) to see it.
+
+**Caveats and maintenance**
+
+* The forwarder keeps no records. While the server is down, `.test` sites do not load; they work again
+  as soon as it is back.
+* If the server's IP changes, edit `server=/test/<ip>` in `/etc/test-dnsmasq.conf` and run
+  `sudo systemctl restart test-dnsmasq`. A DHCP reservation for the server avoids this.
+* Browsers with "Secure DNS" (DNS-over-HTTPS) bypass this; turn it off for the browser.
+
+**Undo everything:**
+
+```bash
+sudo systemctl disable --now test-dnsmasq
+sudo rm /etc/systemd/system/test-dnsmasq.service /etc/test-dnsmasq.conf /etc/systemd/resolved.conf.d/test-split.conf
+sudo systemctl daemon-reload && sudo systemctl restart systemd-resolved
+```
 
 ## 6. Open the site
 
